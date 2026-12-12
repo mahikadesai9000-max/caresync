@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareSync — Smarter care. Safer patients.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F8F7;
+  --surface:#FFFFFF;
+  --surface-sunken:#EEF5F3;
+  --ink:#123331;
+  --ink-soft:#4E6866;
+  --ink-faint:#8A9E9C;
+  --line:#DDE9E6;
+  --teal:#0E7C74;
+  --teal-dark:#0A5B55;
+  --teal-tint:#E1F2EF;
+  --blue:#3E7CB1;
+  --blue-tint:#E7F0F8;
+  --green:#2E9563;
+  --green-tint:#E5F5EC;
+  --amber:#B9791A;
+  --amber-tint:#FBF0DD;
+  --red:#C6483F;
+  --red-tint:#FBEAE8;
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
+  --shadow-card:0 1px 2px rgba(18,51,49,0.06), 0 4px 14px rgba(18,51,49,0.05);
+  --shadow-frame:0 30px 70px rgba(18,51,49,0.18);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:#DCE7E4;
+  font-family:'Work Sans',sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:32px 16px;
+}
+.voice{font-family:'Fraunces',serif;}
+#phone{
+  width:100%;
+  max-width:412px;
+  min-height:844px;
+  background:var(--bg);
+  border-radius:36px;
+  box-shadow:var(--shadow-frame);
+  position:relative;
+  overflow:hidden;
+  border:6px solid #12201F;
+}
+#screens{
+  position:relative;
+  min-height:844px;
+  padding-bottom:84px;
+}
+.screen{display:none;animation:fadein .25s ease;}
+.screen.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* Shared UI Components */
+.topbar{
+  padding:22px 22px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.topbar .back{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:none;
+  color:var(--ink-soft);font-size:16px;
+}
+.topbar h1{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:0;}
+.topbar p{margin:2px 0 0;color:var(--ink-soft);font-size:12.5px;}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);
+  padding:18px 20px;
+}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:99px;
+}
+.pill .dot{width:7px;height:7px;border-radius:50%;flex:none;}
+.pill.green{background:var(--green-tint);color:var(--green);}
+.pill.green .dot{background:var(--green);}
+.pill.amber{background:var(--amber-tint);color:var(--amber);}
+.pill.amber .dot{background:var(--amber);}
+.pill.red{background:var(--red-tint);color:var(--red);}
+.pill.red .dot{background:var(--red);}
+.pill.blue{background:var(--blue-tint);color:var(--blue);}
+.pill.blue .dot{background:var(--blue);}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:'Work Sans',sans-serif;font-weight:600;font-size:13.5px;
+  padding:11px 18px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  cursor:pointer;width:100%;
+}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn.primary:active{background:var(--teal-dark);}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);}
+.btn.danger-outline{background:transparent;border:1px solid var(--red);color:var(--red);}
+.btn.danger-solid{background:var(--red);border-color:var(--red);color:#fff;}
+.btn.small{padding:8px 14px;font-size:12px;width:auto;}
+
+.section-label{
+  font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-faint);margin:0 0 10px 2px;
+}
+
+/* Global Emergency Banner */
+.emergency-banner{
+  background:var(--red);color:#fff;padding:12px 18px;
+  display:none;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(198,72,63,0.3);
+  position:sticky;top:0;z-index:99;
+}
+.emergency-banner.active{display:flex;}
+
+/* Welcome / Login */
+.welcome{min-height:844px;display:flex;flex-direction:column;padding:0;}
+.welcome-hero{
+  flex:1;background:linear-gradient(180deg,#0E7C74 0%,#0A5B55 100%);
+  color:#fff;padding:56px 30px 36px;border-radius:0 0 36px 36px;
+  position:relative;overflow:hidden;
+}
+.logo-mark{
+  width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:#fff;
+}
+.welcome-hero h1{font-family:'Fraunces',serif;font-size:30px;font-weight:600;margin:0 0 8px;}
+.welcome-hero .tag{font-size:14px;opacity:.92;margin:0 0 18px;font-weight:500;}
+.welcome-hero .desc{font-size:13.5px;line-height:1.5;opacity:.85;max-width:300px;}
+.welcome-form{padding:24px 22px 30px;margin-top:-26px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
+.field input, .field select, .field textarea{
+  width:100%;padding:11px 13px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:var(--surface);
+  font-family:'Work Sans',sans-serif;font-size:13.5px;color:var(--ink);
+}
+
+/* Dashboard */
+.greeting{padding:22px 22px 6px;}
+.greeting h1{font-family:'Fraunces',serif;font-size:23px;font-weight:600;margin:0 0 2px;}
+.greeting p{margin:0;color:var(--ink-soft);font-size:13.5px;}
+
+.patient-card{
+  margin:14px 22px 0;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);box-shadow:var(--shadow-card);
+  padding:16px 18px;display:flex;align-items:center;gap:14px;
+}
+.avatar{
+  width:50px;height:50px;border-radius:50%;
+  background:var(--teal-tint);color:var(--teal-dark);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:600;font-size:18px;flex:none;
+}
+.patient-card .info{flex:1;min-width:0;}
+.patient-card .info .name{font-weight:600;font-size:15px;}
+.patient-card .info .age{font-size:12px;color:var(--ink-soft);margin-top:1px;}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 22px 0;}
+.dash-card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-md);box-shadow:var(--shadow-card);
+  padding:14px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
+}
+.dash-card .icon-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.mini-icon{
+  width:32px;height:32px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;
+}
+.mini-icon.teal{background:var(--teal-tint);color:var(--teal-dark);}
+.mini-icon.red{background:var(--red-tint);color:var(--red);}
+.mini-icon.amber{background:var(--amber-tint);color:var(--amber);}
+.mini-icon.blue{background:var(--blue-tint);color:var(--blue);}
+.dash-card .label{font-size:11.5px;color:var(--ink-soft);font-weight:600;margin-bottom:3px;}
+.dash-card .value{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin-bottom:2px;}
+.dash-card .sub{font-size:11px;color:var(--ink-faint);}
+
+/* Location & Maps */
+.map-box{
+  margin:0 22px;height:210px;border-radius:var(--radius-lg);
+  background:linear-gradient(135deg,#DCEDE9 0%,#CFE6E0 100%);
+  position:relative;overflow:hidden;border:1px solid var(--line);
+}
+.map-box svg{position:absolute;inset:0;width:100%;height:100%;}
+.map-road{stroke:#BBD6D0;stroke-width:10;fill:none;}
+.geo-zone{fill:rgba(14,124,116,0.10);stroke:var(--teal);stroke-width:1.5;stroke-dasharray:5 4;}
+.geo-zone.breach{fill:rgba(198,72,63,0.12);stroke:var(--red);}
+.patient-pin{fill:var(--teal);}
+.patient-pin.breach{fill:var(--red);}
+
+/* Lists & Timeline */
+.med-item, .appt-item, .audio-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
+  box-shadow:var(--shadow-card);padding:13px 15px;display:flex;align-items:center;gap:12px;
+  margin-bottom:10px;
+}
+.med-time{
+  width:42px;height:42px;border-radius:10px;background:var(--teal-tint);color:var(--teal-dark);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+  font-size:10px;font-weight:700;line-height:1.1;text-align:center;
+}
+
+/* Audio Recorder Visualizer */
+.recorder-box{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:20px;text-align:center;margin:16px 22px 0;box-shadow:var(--shadow-card);
+}
+.mic-btn{
+  width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;
+  border:none;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;
+  cursor:pointer;box-shadow:0 6px 16px rgba(14,124,116,0.3);
+}
+.mic-btn.recording{background:var(--red);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+
+/* Modal Overlays */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(18,51,49,0.5);
+  z-index:100;align-items:flex-end;justify-content:center;
+}
+.modal.active{display:flex;}
+.modal-content{
+  background:var(--surface);border-radius:24px 24px 0 0;
+  width:100%;max-width:412px;padding:22px;max-height:85vh;overflow-y:auto;
+}
+
+/* Bottom Nav */
+#bottomnav{
+  position:absolute;left:0;right:0;bottom:0;
+  background:rgba(255,255,255,0.95);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);
+  display:flex;padding:10px 6px 14px;
+}
+#bottomnav.hidden{display:none;}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;color:var(--ink-faint);
+  font-family:'Work Sans',sans-serif;font-size:10px;font-weight:600;
+}
+.nav-btn.active{color:var(--teal-dark);}
+
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+
+<div id="phone">
+<div id="screens">
+
+  <!-- EMERGENCY ALERT TOP BANNER -->
+  <div id="emergency-banner" class="emergency-banner">
+    <span>🚨 Patient outside safe area! Alerting relatives...</span>
+    <button class="btn small danger-solid" onclick="goTo('location')">Track GPS</button>
+  </div>
+
+  <!-- ============ LOGIN / WELCOME ============ -->
+  <section class="screen active welcome" id="screen-welcome">
+    <div class="welcome-hero">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-10-9.3C.2 8.1 2 4.5 5.6 4c2-.3 3.7.6 4.9 2.1L12 8l1.5-1.9C14.7 4.6 16.4 3.7 18.4 4c3.6.5 5.4 4.1 3.6 7.7C19.5 16.4 12 21 12 21z"/></svg>
+      </div>
+      <h1>CareSync</h1>
+      <p class="tag">Caregiver Live Portal</p>
+      <p class="desc">Real-time GPS geofencing, live voice note recording, and automated emergency alert dispatching for family care.</p>
+    </div>
+    <div class="welcome-form card" style="margin:0 22px;border-radius:20px;">
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Caregiver Email</label>
+          <input type="email" id="login-email" value="mahika@caresync.org" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-pass" value="••••••••" required>
+        </div>
+        <button type="submit" class="btn primary">Login to Dashboard</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="screen" id="screen-dashboard">
+    <div class="greeting">
+      <h1 class="voice">Good morning, Caregiver</h1>
+      <p>Live status & monitoring system active.</p>
+    </div>
+
+    <!-- Patient Card -->
+    <div class="patient-card">
+      <div class="avatar">RD</div>
+      <div class="info">
+        <div class="name">Rajesh Desai</div>
+        <div class="age">Age 72 · Memory Care</div>
+      </div>
+      <div class="status">
+        <span class="pill green" id="dash-patient-status"><span class="dot"></span>Safe</span>
+      </div>
+    </div>
+
+    <!-- Overview Grid -->
+    <div class="dash-grid">
+      <!-- Live Location -->
+      <div class="dash-card" onclick="goTo('location')">
+        <div>
+          <div class="icon-row">
+            <div class="mini-icon teal"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+          </div>
+          <div class="label">Real GPS Location</div>
+          <div class="value" id="dash-loc-val">Fetching...</div>
+        </div>
+        <div class="sub" id="dash-loc-sub">Acquiring GPS fix...</div>
+      </div>
+
+      <!-- Medication -->
+      <div class="dash-card" onclick="goTo('medication')">
+        <div>
+          <div class="icon-row">
+            <div class="mini-icon amber"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 12h16"/></svg></div>
+          </div>
+          <div class="label">Medication</div>
+          <div class="value" id="dash-med-val">1 Pending</div>
+        </div>
+        <div class="sub">Next: Donepezil (8 PM)</div>
+      </div>
+
+      <!-- Cognitive Score -->
+      <div class="dash-card" onclick="goTo('cognitive')">
+        <div>
+          <div class="icon-row">
+            <div class="mini-icon blue"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          </div>
+          <div class="label">Cognitive Score</div>
+          <div class="value">85 / 100</div>
+        </div>
+        <div class="sub">MMSE Score</div>
+      </div>
+
+      <!-- Appointments -->
+      <div class="dash-card" onclick="goTo('appointments')">
+        <div>
+          <div class="icon-row">
+            <div class="mini-icon red"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          </div>
+          <div class="label">Next Appointment</div>
+          <div class="value" style="font-size:13.5px;">Dr. Anita Sharma</div>
+        </div>
+        <div class="sub">Tomorrow, 10:30 AM</div>
+      </div>
+    </div>
+
+    <!-- Voice Reminders Shortcut Card -->
+    <div class="card" style="margin:16px 22px 0;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:600;font-size:14px;">Live Voice Reminders</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Record real voice clips for device</div>
+      </div>
+      <button class="btn small primary" onclick="goTo('voice')">Record Now</button>
+    </div>
+  </section>
+
+  <!-- ============ LIVE LOCATION & REAL GPS ============ -->
+  <section class="screen" id="screen-location">
+    <div class="topbar">
+      <div class="back" onclick="goTo('dashboard')">←</div>
+      <div><h1>Real-Time GPS & Geofence</h1><p>Browser GPS Tracker</p></div>
+    </div>
+
+    <div class="map-box">
+      <svg viewBox="0 0 300 220" preserveAspectRatio="none">
+        <path class="map-road" d="M0 40 L300 60"/>
+        <path class="map-road" d="M0 150 L300 170"/>
+        <path class="map-road" d="M60 0 L40 220"/>
+        <circle id="geo-zone" class="geo-zone" cx="150" cy="110" r="70"/>
+        <circle id="patient-pin" class="patient-pin" cx="158" cy="102" r="7"/>
+      </svg>
+    </div>
+
+    <div class="card" style="margin:14px 22px 0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="section-label" style="margin:0;">Geofence Monitoring</span>
+        <span class="pill green" id="loc-status-pill"><span class="dot"></span>Inside safe zone</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">
+        <div><strong>Live Coordinates:</strong> <span id="loc-coords">Acquiring...</span></div>
+        <div><strong>Distance from Safe Center:</strong> <span id="loc-distance" style="font-weight:700;">Calculating...</span></div>
+        <div><strong>Configured Safe Radius:</strong> <span id="radius-display">50 m</span></div>
+      </div>
+    </div>
+
+    <div style="padding:10px 22px 0;display:flex;flex-direction:column;gap:8px;">
+      <button class="btn primary" onclick="setHomeToCurrentLocation()">📍 Set Current Location as Safe Center</button>
+      <button class="btn danger-outline" id="breach-btn" onclick="toggleSimulatedBreach()">Simulate Geofence Breach</button>
+    </div>
+  </section>
+
+  <!-- ============ MEDICINE REMINDER ============ -->
+  <section class="screen" id="screen-medication">
+    <div class="topbar">
+      <div class="back" onclick="goTo('dashboard')">←</div>
+      <div><h1>Medicine Reminders</h1><p>Daily Prescriptions</p></div>
+    </div>
+
+    <div style="padding:0 22px 12px;display:flex;justify-content:space-between;align-items:center;">
+      <span class="section-label" style="margin:0;">Today's Doses</span>
+      <button class="btn small primary" onclick="openModal('modal-add-med')">+ Add Medicine</button>
+    </div>
+
+    <div class="content" id="med-list"></div>
+  </section>
+
+  <!-- ============ APPOINTMENTS ============ -->
+  <section class="screen" id="screen-appointments">
+    <div class="topbar">
+      <div class="back" onclick="goTo('dashboard')">←</div>
+      <div><h1>Doctor Appointments</h1><p>Upcoming consultations</p></div>
+    </div>
+
+    <div style="padding:0 22px 12px;display:flex;justify-content:space-between;align-items:center;">
+      <span class="section-label" style="margin:0;">Scheduled Visits</span>
+      <button class="btn small primary" onclick="openModal('modal-add-appt')">+ Schedule</button>
+    </div>
+
+    <div class="content" id="appt-list"></div>
+  </section>
+
+  <!-- ============ REAL VOICE RECORDER ============ -->
+  <section class="screen" id="screen-voice">
+    <div class="topbar">
+      <div class="back" onclick="goTo('dashboard')">←</div>
+      <div><h1>Real Voice Recorder</h1><p>Live Audio Microphone Note</p></div>
+    </div>
+
+    <div class="recorder-box">
+      <button class="mic-btn" id="mic-btn" onclick="toggleRecording()">
+        <svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <div id="rec-status" style="font-weight:600;font-size:14px;margin-bottom:4px;">Tap Microphone to Start Live Recording</div>
+      <div id="rec-timer" style="font-size:12px;color:var(--ink-soft);">Uses real browser microphone API</div>
+    </div>
+
+    <div class="content">
+      <span class="section-label">Playable Voice Messages</span>
+      <div id="voice-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ COGNITIVE ASSESSMENT ============ -->
+  <section class="screen" id="screen-cognitive">
+    <div class="topbar">
+      <div class="back" onclick="goTo('dashboard')">←</div>
+      <div><h1>Cognitive Assessment</h1><p>Patient evaluation & scores</p></div>
+    </div>
+
+    <div class="content">
+      <div class="card" style="margin-bottom:14px;background:var(--teal-tint);border-color:#C7E4DE;">
+        <div class="section-label" style="color:var(--teal-dark);">Latest Evaluation Score</div>
+        <div style="font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--teal-dark);">85 <span style="font-size:16px;">/ 100</span></div>
+        <p style="font-size:12.5px;color:var(--teal-dark);margin:4px 0 0;">Status: Mild Impairment (Stable)</p>
+      </div>
+
+      <span class="section-label">Today's Assessment Q&A</span>
+      <div class="card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div style="font-size:12px;color:var(--ink-soft);">Q1: What is today's day of the week?</div>
+          <div style="font-weight:600;font-size:13.5px;">Response: "Thursday" (Correct)</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:8px;">
+          <div style="font-size:12px;color:var(--ink-soft);">Q2: What season are we in?</div>
+          <div style="font-weight:600;font-size:13.5px;">Response: "Monsoon" (Correct)</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:8px;">
+          <div style="font-size:12px;color:var(--ink-soft);">Q3: Recall 3 words (Apple, Table, Penny)</div>
+          <div style="font-weight:600;font-size:13.5px;">Response: Recalled 2 of 3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bottomnav" class="hidden">
+  <button class="nav-btn active" data-nav="dashboard" onclick="goTo('dashboard')">
+    <span class="navicon"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>Home
+  </button>
+  <button class="nav-btn" data-nav="location" onclick="goTo('location')">
+    <span class="navicon"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Map
+  </button>
+  <button class="nav-btn" data-nav="medication" onclick="goTo('medication')">
+    <span class="navicon"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 12h16"/></svg></span>Meds
+  </button>
+  <button class="nav-btn" data-nav="appointments" onclick="goTo('appointments')">
+    <span class="navicon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></span>Appts
+  </button>
+  <button class="nav-btn" data-nav="voice" onclick="goTo('voice')">
+    <span class="navicon"><svg class="i" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/></svg></span>Voice
+  </button>
+</div>
+
+</div>
+
+<!-- MODAL: ADD MEDICINE -->
+<div class="modal" id="modal-add-med">
+  <div class="modal-content">
+    <h2 style="font-family:'Fraunces',serif;margin:0 0 16px;font-size:20px;">Add Medicine Reminder</h2>
+    <form onsubmit="handleAddMedicine(event)">
+      <div class="field">
+        <label>Medicine Name</label>
+        <input type="text" id="med-name-input" placeholder="e.g. Donepezil 5mg" required>
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="med-time-input" required>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="button" class="btn ghost" onclick="closeModal('modal-add-med')">Cancel</button>
+        <button type="submit" class="btn primary">Save Medicine</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ADD APPOINTMENT -->
+<div class="modal" id="modal-add-appt">
+  <div class="modal-content">
+    <h2 style="font-family:'Fraunces',serif;margin:0 0 16px;font-size:20px;">Schedule Appointment</h2>
+    <form onsubmit="handleAddAppointment(event)">
+      <div class="field">
+        <label>Doctor / Clinic</label>
+        <input type="text" id="appt-doc-input" placeholder="e.g. Dr. Anita Sharma" required>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="appt-date-input" required>
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="appt-time-input" required>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="button" class="btn ghost" onclick="closeModal('modal-add-appt')">Cancel</button>
+        <button type="submit" class="btn primary">Save Appointment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Global State
+let isSimulatedBreach = false;
+let isRecording = false;
+let mediaRecorder = null;
+let audioChunks = [];
+let recTimerInterval = null;
+let recSeconds = 0;
+
+let homeCoords = { lat: 18.5204, lng: 73.8567 }; // Default initial coordinates
+let currentCoords = null;
+let geofenceRadiusMeters = 50; // Set sensitive 50m radius for live testing
+let alertDispatched = false;
+
+let medications = [
+  { name: 'Donepezil', time: '08:00 AM', slot: 'Morning', taken: true },
+  { name: 'Memantine', time: '02:00 PM', slot: 'Afternoon', taken: true },
+  { name: 'Donepezil', time: '08:00 PM', slot: 'Evening', taken: false }
+];
+
+let appointments = [
+  { doctor: 'Dr. Anita Sharma (Neurologist)', date: 'Tomorrow', time: '10:30 AM' }
+];
+
+let voiceNotes = [];
+
+// Navigation
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const bn = document.getElementById('bottomnav');
+  if(id==='welcome'){ bn.classList.add('hidden'); }
+  else { bn.classList.remove('hidden'); }
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.nav===id);
+  });
+  window.scrollTo(0,0);
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  goTo('dashboard');
+  initRealGPS();
+  requestNotificationPermission();
+}
+
+// 1. REAL GPS LOCATION TRACKING (Geolocation API)
+function initRealGPS(){
+  if ('geolocation' in navigator) {
+    navigator.geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        currentCoords = { lat: latitude, lng: longitude };
+        
+        // Calculate real distance using Haversine algorithm
+        const dist = calculateHaversineDistance(homeCoords.lat, homeCoords.lng, latitude, longitude);
+        updateGPSUI(latitude, longitude, dist, accuracy);
+      },
+      (err) => {
+        console.warn('GPS Warning:', err.message);
+        document.getElementById('dash-loc-val').textContent = 'GPS Permission Required';
+        document.getElementById('dash-loc-sub').textContent = 'Allow location in browser';
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  } else {
+    alert('Geolocation API is not supported in this browser.');
+  }
+}
+
+// Haversine Distance Formula in Meters
+function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371000; // Earth radius in meters
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return Math.round(R * c);
+}
+
+function setHomeToCurrentLocation(){
+  if (currentCoords) {
+    homeCoords = { ...currentCoords };
+    alert('📍 Current GPS location set as new Safe Home Center!');
+    const dist = calculateHaversineDistance(homeCoords.lat, homeCoords.lng, currentCoords.lat, currentCoords.lng);
+    updateGPSUI(currentCoords.lat, currentCoords.lng, dist, 5);
+  } else {
+    alert('Waiting for GPS coordinates... Please grant location permissions.');
+  }
+}
+
+function updateGPSUI(lat, lng, dist, accuracy) {
+  document.getElementById('loc-coords').textContent = `${lat.toFixed(5)}°, ${lng.toFixed(5)}°`;
+  document.getElementById('loc-distance').textContent = `${dist} meters`;
+  document.getElementById('dash-loc-val').textContent = `${dist}m from home`;
+  document.getElementById('dash-loc-sub').textContent = `Accuracy: ±${Math.round(accuracy)}m`;
+
+  const isBreached = (dist > geofenceRadiusMeters) || isSimulatedBreach;
+  handleGeofenceState(isBreached, dist);
+}
+
+// 2. AUTOMATED GEOFENCE & RELATIVES ALERT SYSTEM
+function handleGeofenceState(breach, dist) {
+  const banner = document.getElementById('emergency-banner');
+  const dashPill = document.getElementById('dash-patient-status');
+  const locPill = document.getElementById('loc-status-pill');
+  const zone = document.getElementById('geo-zone');
+  const pin = document.getElementById('patient-pin');
+
+  if (breach) {
+    banner.classList.add('active');
+    dashPill.className = 'pill red'; 
+    dashPill.innerHTML = '<span class="dot"></span>GEOFENCE BREACH';
+    locPill.className = 'pill red'; 
+    locPill.innerHTML = '<span class="dot"></span>Outside Safe Zone';
+    zone.classList.add('breach');
+    pin.classList.add('breach');
+
+    if (!alertDispatched) {
+      alertDispatched = true;
+      dispatchEmergencyAlertToRelatives(dist);
+    }
+  } else {
+    banner.classList.remove('active');
+    dashPill.className = 'pill green'; 
+    dashPill.innerHTML = '<span class="dot"></span>Safe';
+    locPill.className = 'pill green'; 
+    locPill.innerHTML = '<span class="dot"></span>Inside safe zone';
+    zone.classList.remove('breach');
+    pin.classList.remove('breach');
+    alertDispatched = false;
+  }
+}
+
+function requestNotificationPermission(){
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function dispatchEmergencyAlertToRelatives(distance){
+  const message = `🚨 EMERGENCY ALERT: Patient Rajesh Desai has left the safe zone! Current distance: ${distance} meters.`;
+  
+  // A. Native Browser Desktop / Mobile Notification
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('🚨 CareSync Geofence Alert', {
+      body: message,
+      icon: 'https://cdn-icons-png.flaticon.com/512/564/564619.png'
+    });
+  }
+
+  // B. Multi-Channel Alert Hook (Console log simulating API / Webhook to Twilio/EmailJS)
+  console.log('%c[SMS/Email Gateway] Sending Emergency SMS to relatives (Mother, Primary Caregiver):', 'color:red;font-weight:bold;', message);
+}
+
+function toggleSimulatedBreach(){
+  isSimulatedBreach = !isSimulatedBreach;
+  const btn = document.getElementById('breach-btn');
+  btn.textContent = isSimulatedBreach ? 'Reset to Safe Zone' : 'Simulate Geofence Breach';
+  
+  const currentDist = currentCoords ? calculateHaversineDistance(homeCoords.lat, homeCoords.lng, currentCoords.lat, currentCoords.lng) : 650;
+  handleGeofenceState(isSimulatedBreach, currentDist);
+}
+
+// 3. REAL VOICE RECORDING (MediaRecorder API)
+async function toggleRecording(){
+  const btn = document.getElementById('mic-btn');
+  const status = document.getElementById('rec-status');
+  const timer = document.getElementById('rec-timer');
+
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const audioUrl = URL.createObjectURL(audioBlob);
+
+        voiceNotes.unshift({
+          id: Date.now(),
+          title: `Voice Note (${recSeconds}s)`,
+          url: audioUrl,
+          time: 'Just now'
+        });
+        renderVoiceNotes();
+
+        // Release microphone stream
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      btn.classList.add('recording');
+      status.textContent = 'Recording microphone... Speak now!';
+      
+      recSeconds = 0;
+      recTimerInterval = setInterval(() => {
+        recSeconds++;
+        timer.textContent = `00:${recSeconds < 10 ? '0' + recSeconds : recSeconds}`;
+      }, 1000);
+
+    } catch (err) {
+      alert('Microphone permission denied or unsupported: ' + err.message);
+    }
+  } else {
+    isRecording = false;
+    btn.classList.remove('recording');
+    clearInterval(recTimerInterval);
+    status.textContent = 'Voice Note Saved & Ready!';
+    timer.textContent = 'Tap microphone to record another note';
+    
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+  }
+}
+
+function renderVoiceNotes(){
+  const container = document.getElementById('voice-list');
+  if (voiceNotes.length === 0) {
+    container.innerHTML = '<p style="font-size:12px;color:var(--ink-faint);text-align:center;padding:12px;">No recorded voice messages yet.</p>';
+    return;
+  }
+  
+  container.innerHTML = voiceNotes.map(v => `
+    <div class="audio-item" style="flex-direction:column;align-items:flex-start;">
+      <div style="display:flex;justify-content:space-between;width:100%;font-weight:600;font-size:13.5px;margin-bottom:6px;">
+        <span>${v.title}</span>
+        <span style="font-size:11px;color:var(--ink-faint);">${v.time}</span>
+      </div>
+      <audio controls src="${v.url}" style="width:100%;height:36px;"></audio>
+    </div>
+  `).join('');
+}
+
+// Medications & Appointments Logic
+function renderMedications(){
+  const container = document.getElementById('med-list');
+  container.innerHTML = medications.map((m, idx)=>`
+    <div class="med-item">
+      <div class="med-time">${m.time}</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:14px;">${m.name}</div>
+        <div style="font-size:12px;color:var(--ink-soft);">${m.slot}</div>
+      </div>
+      ${m.taken ? 
+        `<span class="pill green"><span class="dot"></span>Taken</span>` : 
+        `<button class="btn small primary" onclick="markMedTaken(${idx})">Mark Taken</button>`
+      }
+    </div>
+  `).join('');
+}
+
+function markMedTaken(idx){
+  medications[idx].taken = true;
+  renderMedications();
+  document.getElementById('dash-med-val').textContent = 'All Taken';
+}
+
+function handleAddMedicine(e){
+  e.preventDefault();
+  const name = document.getElementById('med-name-input').value;
+  const time = document.getElementById('med-time-input').value;
+  medications.push({ name, time, slot: 'Custom Scheduled', taken: false });
+  renderMedications();
+  closeModal('modal-add-med');
+}
+
+function renderAppointments(){
+  const container = document.getElementById('appt-list');
+  container.innerHTML = appointments.map(a=>`
+    <div class="appt-item">
+      <div class="mini-icon teal" style="width:38px;height:38px;"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></div>
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:13.5px;">${a.doctor}</div>
+        <div style="font-size:11.5px;color:var(--ink-soft);">${a.date} at ${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function handleAddAppointment(e){
+  e.preventDefault();
+  const doctor = document.getElementById('appt-doc-input').value;
+  const date = document.getElementById('appt-date-input').value;
+  const time = document.getElementById('appt-time-input').value;
+  appointments.push({ doctor, date, time });
+  renderAppointments();
+  closeModal('modal-add-appt');
+}
+
+// Modal Helpers
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+// Initialize
+renderMedications();
+renderAppointments();
+renderVoiceNotes();
+</script>
+</body>
+</html>

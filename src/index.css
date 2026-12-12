@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F3F8F7;
+  --surface: #FFFFFF;
+  --ink: #123331;
+  --ink-soft: #4E6866;
+  --teal: #0E7C74;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #E8F1EF;
+  color: #123331;
+  font-family: 'Work Sans', sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #0E7C74;
+  border-radius: 4px;
+}
+
+/* Pulsing animation for SOS / recording */
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s infinite cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* High-contrast elder friendly buttons */
+.elder-btn {
+  @apply w-full py-6 px-6 rounded-2xl font-bold text-xl md:text-2xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-4 select-none;
+}
